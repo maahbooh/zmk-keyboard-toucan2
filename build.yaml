@@ -25,5 +25,12 @@ include:
     cmake-args: -DCONFIG_ZMK_STUDIO=y
   - board: seeeduino_xiao_ble
     shield: toucan_right rgbled_adapter
+  # Debug build of the right half: same firmware plus USB serial logs
+  # (read on Linux with `cat /dev/ttyACM0` while the half is plugged in).
+  - board: seeeduino_xiao_ble
+    shield: toucan_right rgbled_adapter
+    snippet: zmk-usb-logging
+    cmake-args: -DCONFIG_INPUT_LOG_LEVEL_INF=y
+    artifact-name: toucan_right_debug_log
   - board: seeeduino_xiao_ble
     shield: settings_reset
