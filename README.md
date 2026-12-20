@@ -20,3 +20,14 @@ The linked trackpad module is based on https://github.com/geeksville/zmk_driver_
 ZMK code snippets are taken from the ZMK documentation under the MIT license.
 
 The embedded font QuinqueFive is designed by GGBotNet, licensed under under the SIL Open Font License, Version 1.1.
+
+## Changes on this fork (branch `touchpad-gpd-like`)
+
+Goal: make the trackpad behave like the GPD Pocket 4 built-in touchpad (Kubuntu / libinput).
+
+- Vertical two-finger scroll direction flipped (`invert-scroll-y` commented out in `toucan_right.overlay`).
+- Double-tap-and-hold drag (libinput "tap-and-drag"), via `zmk,input-processor-tap-drag`
+  ported from [colincreasman/toucan2](https://github.com/colincreasman/toucan2) (MIT).
+  Tune it on the `tap_drag` node in `toucan_right.overlay`.
+- Only the right half needs flashing. Do not flash the left half or `settings_reset`
+  (the keymap edited in ZMK Studio lives on the left half).
