@@ -80,6 +80,27 @@
     };
 };
 
+/ {
+    input_processors {
+        // Double-tap-and-hold to drag (libinput "tap-and-drag"): tap, then put
+        // the finger straight back down; the left button stays held while the
+        // finger is down. Runs on this (right) half only.
+        //   tap-window-ms:    time allowed between the tap and the next touch.
+        //                     A plain tap's button release is delayed this long.
+        //   release-delay-ms: lifting mid-drag keeps the button held this long so
+        //                     the finger can be repositioned. 0 = release at once.
+        //   drag-distance:    travel after which a held tap counts as a real drag.
+        tap_drag: tap_drag {
+            compatible = "zmk,input-processor-tap-drag";
+            #input-processor-cells = <0>;
+            tap-window-ms = <200>;
+            release-delay-ms = <300>;
+            drag-distance = <100>;
+        };
+    };
+};
+
 &trackpad_split {
     device = <&tps43_trackpad>;
+    input-processors = <&tap_drag>;
 };
