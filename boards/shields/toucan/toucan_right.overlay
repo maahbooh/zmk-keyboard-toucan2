@@ -102,5 +102,8 @@
 
 &trackpad_split {
     device = <&tps43_trackpad>;
+#ifdef TOUCAN_TAP_DRAG
+    // Experimental: only in builds made with -DDTS_EXTRA_CPPFLAGS=-DTOUCAN_TAP_DRAG
     input-processors = <&tap_drag>;
+#endif
 };
