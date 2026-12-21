@@ -192,6 +192,11 @@ static int tap_drag_on_press(const struct tap_drag_config *cfg, struct tap_drag_
     if (data->touching) {
         // The driver's own press-and-hold gesture, which only fires with a
         // finger down.
+        if (data->state == TAP_DRAG_PRESS_PENDING) {
+            // The button is up, so this hold is a plain press-and-hold.
+            tap_drag_disarm(data);
+            data->state = TAP_DRAG_IDLE;
+        }
         if (data->state == TAP_DRAG_IDLE) {
             data->hold_forwarded = true;
             return ZMK_INPUT_PROC_CONTINUE;

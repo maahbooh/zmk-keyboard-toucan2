@@ -96,6 +96,9 @@
             tap-window-ms = <200>;
             release-delay-ms = <230>;
             drag-distance = <100>;
+            // Gap between the two clicks of a quick double tap, so libinput's
+            // debouncing does not merge them into one click.
+            click-gap-ms = <50>;
         };
     };
 };
