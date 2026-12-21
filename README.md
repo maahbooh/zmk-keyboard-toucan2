@@ -29,5 +29,7 @@ Goal: make the trackpad behave like the GPD Pocket 4 built-in touchpad (Kubuntu 
 - Double-tap-and-hold drag (libinput "tap-and-drag"), via `zmk,input-processor-tap-drag`
   ported from [colincreasman/toucan2](https://github.com/colincreasman/toucan2) (MIT).
   Tune it on the `tap_drag` node in `toucan_right.overlay`.
-- Only the right half needs flashing. Do not flash the left half or `settings_reset`
-  (the keymap edited in ZMK Studio lives on the left half).
+- Both halves must be flashed from the same build: a right half built from current sources
+  with an older factory left half loses button releases (host left button stays stuck).
+- After that, trackpad-only changes need only the right half. Never flash `settings_reset`
+  (it erases the keymap edited in ZMK Studio, which lives on the left half).

@@ -30,7 +30,7 @@ include:
   - board: seeeduino_xiao_ble
     shield: toucan_right rgbled_adapter
     snippet: zmk-usb-logging
-    cmake-args: -DCONFIG_INPUT_LOG_LEVEL_INF=y -DDTS_EXTRA_CPPFLAGS=-DTOUCAN_TAP_DRAG
-    artifact-name: toucan_right_tapdrag_debug_log
+    cmake-args: -DCONFIG_INPUT_LOG_LEVEL_INF=y
+    artifact-name: toucan_right_debug_log
   - board: seeeduino_xiao_ble
     shield: settings_reset
