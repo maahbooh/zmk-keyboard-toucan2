@@ -94,7 +94,7 @@
             compatible = "zmk,input-processor-tap-drag";
             #input-processor-cells = <0>;
             tap-window-ms = <200>;
-            release-delay-ms = <200>;
+            release-delay-ms = <250>;
             drag-distance = <100>;
         };
     };
