@@ -44,12 +44,17 @@ enum tap_drag_state {
     // Another gesture (scroll, swipe, right click) took over. The button is
     // released on the next tick and touches no longer resume the drag.
     TAP_DRAG_ENDING,
+    // Tap, tap: the first click's release went out and the second click's press
+    // waits click-gap-ms, so the host does not merge the two clicks (libinput
+    // drops a release that is followed by a press within its debounce time).
+    TAP_DRAG_PRESS_PENDING,
 };
 
 struct tap_drag_config {
     uint32_t tap_window_ms;
     uint32_t release_delay_ms;
     uint32_t drag_distance;
+    uint32_t click_gap_ms;
 };
 
 struct tap_drag_data {
@@ -110,11 +115,20 @@ static void tap_drag_abort(struct tap_drag_data *data) {
     if (data->state == TAP_DRAG_IDLE || data->state == TAP_DRAG_ENDING) {
         return;
     }
+    if (data->state == TAP_DRAG_PRESS_PENDING) {
+        // The button is already up; just drop the pending second click.
+        tap_drag_disarm(data);
+        data->state = TAP_DRAG_IDLE;
+        return;
+    }
     data->state = TAP_DRAG_ENDING;
     tap_drag_arm(data, 0);
 }
 
-static int tap_drag_on_tick(struct tap_drag_data *data, struct input_event *event) {
+static void tap_drag_start_click(const struct tap_drag_config *cfg, struct tap_drag_data *data);
+
+static int tap_drag_on_tick(const struct tap_drag_config *cfg, struct tap_drag_data *data,
+                            struct input_event *event) {
     // A tick from a timer that has since been cancelled, or pushed back by a
     // later rearm that raced the work item, is stale.
     if (!data->armed) {
@@ -128,6 +142,15 @@ static int tap_drag_on_tick(struct tap_drag_data *data, struct input_event *even
     }
 
     data->armed = false;
+
+    if (data->state == TAP_DRAG_PRESS_PENDING) {
+        LOG_DBG("tap-drag pressing second click");
+        tap_drag_start_click(cfg, data);
+        event->code = INPUT_BTN_0;
+        event->value = 1;
+        event->sync = true;
+        return ZMK_INPUT_PROC_CONTINUE;
+    }
 
     switch (data->state) {
     case TAP_DRAG_TAPPED:
@@ -191,6 +214,15 @@ static int tap_drag_on_press(const struct tap_drag_config *cfg, struct tap_drag_
         return ZMK_INPUT_PROC_CONTINUE;
     }
 
+    if (data->state == TAP_DRAG_PRESS_PENDING) {
+        // A third tap before the pending press went out: the button is up, so
+        // send this press now as a fresh click.
+        tap_drag_disarm(data);
+        data->tap_release_swallow = true;
+        tap_drag_start_click(cfg, data);
+        return ZMK_INPUT_PROC_CONTINUE;
+    }
+
     const enum tap_drag_state prev = data->state;
 
     tap_drag_disarm(data);
@@ -227,9 +259,11 @@ static int tap_drag_on_release(const struct tap_drag_config *cfg, struct tap_dra
 
     if (data->tap_release_to_press) {
         data->tap_release_to_press = false;
-        tap_drag_start_click(cfg, data);
-        event->value = 1;
-        return ZMK_INPUT_PROC_CONTINUE;
+        // Hold the second click's press back for click-gap-ms (see
+        // TAP_DRAG_PRESS_PENDING); the tick sends it.
+        data->state = TAP_DRAG_PRESS_PENDING;
+        tap_drag_arm(data, cfg->click_gap_ms);
+        return ZMK_INPUT_PROC_STOP;
     }
 
     if (data->tap_release_swallow) {
@@ -280,7 +314,7 @@ static int tap_drag_handle_event(const struct device *dev, struct input_event *e
 
     switch (event->code) {
     case TAP_DRAG_TICK_CODE:
-        return tap_drag_on_tick(data, event);
+        return tap_drag_on_tick(cfg, data, event);
     case INPUT_BTN_TOUCH:
         tap_drag_on_touch(cfg, data, event->value != 0);
         return ZMK_INPUT_PROC_CONTINUE;
@@ -318,6 +352,7 @@ static const struct zmk_input_processor_driver_api tap_drag_driver_api = {
         .tap_window_ms = DT_INST_PROP(n, tap_window_ms),                                           \
         .release_delay_ms = DT_INST_PROP(n, release_delay_ms),                                     \
         .drag_distance = DT_INST_PROP(n, drag_distance),                                           \
+        .click_gap_ms = DT_INST_PROP(n, click_gap_ms),                                             \
     };                                                                                             \
     DEVICE_DT_INST_DEFINE(n, tap_drag_init, NULL, &tap_drag_data_##n, &tap_drag_config_##n,        \
                           POST_KERNEL, CONFIG_KERNEL_INIT_PRIORITY_DEFAULT, &tap_drag_driver_api);

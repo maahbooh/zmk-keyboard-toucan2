@@ -54,3 +54,11 @@ properties:
       drag. A tap during the release delay then just drops the drag, instead of
       being treated as the second click of a double click. Keep it above the
       trackpad's tap distance, since the hardware rejects taps that move further.
+
+  click-gap-ms:
+    type: int
+    default: 50
+    description: >
+      Pause between the first click's release and the second click's press of a
+      quick double tap. Without it both reach the host together, and libinput's
+      button debouncing drops the release, so no double click is seen.
