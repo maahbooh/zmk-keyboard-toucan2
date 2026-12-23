@@ -105,7 +105,9 @@
 #ifdef TOUCAN_WIN_MODE
             bindings = <&kp LC(MINUS)>, <&kp LC(EQUAL)>;
 #else
-            bindings = <&kp LG(MINUS)>, <&kp LG(EQUAL)>;
+            // Linux/KDE: zoom the app (Ctrl+-/=), like a touchpad pinch. Meta+-/=
+            // is KDE's whole-desktop magnifier.
+            bindings = <&kp LC(MINUS)>, <&kp LC(EQUAL)>;
 #endif
             track-remainders;
         };
