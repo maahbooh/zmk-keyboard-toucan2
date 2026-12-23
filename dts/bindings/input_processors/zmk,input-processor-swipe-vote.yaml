@@ -1,0 +1,20 @@
+# SPDX-License-Identifier: MIT
+
+description: |
+  Lets one three-finger swipe through per gesture, in the direction that first
+  collects `threshold` direction samples. Use with the TPS43 driver's
+  three-finger-swipe-throttle-ms = <0> so every report yields a sample.
+
+compatible: "zmk,input-processor-swipe-vote"
+
+include: ip_zero_param.yaml
+
+properties:
+  threshold:
+    type: int
+    default: 4
+    description: Samples (about one per 13ms of movement) a direction needs to win.
+  gap-ms:
+    type: int
+    default: 250
+    description: No samples for this long ends the gesture.

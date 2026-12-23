@@ -76,7 +76,7 @@
         press-and-hold;
         //swipes;
         three-finger-swipe;
-        three-finger-swipe-throttle-ms = <1200>;
+        three-finger-swipe-throttle-ms = <0>; // every report; swipe_vote picks one per gesture
         switch-xy;
         // invert-scroll-y; // off: match GPD Pocket 4 scroll direction
 
@@ -93,6 +93,16 @@
         //   release-delay-ms: lifting mid-drag keeps the button held this long so
         //                     the finger can be repositioned. 0 = release at once.
         //   drag-distance:    travel after which a held tap counts as a real drag.
+        // Three-finger swipe: count direction samples and fire once per
+        // gesture in the direction that reaches `threshold` first, so the
+        // jitter of fingers landing does not pick the direction.
+        swipe_vote: swipe_vote {
+            compatible = "zmk,input-processor-swipe-vote";
+            #input-processor-cells = <0>;
+            threshold = <4>;
+            gap-ms = <250>;
+        };
+
         tap_drag: tap_drag {
             compatible = "zmk,input-processor-tap-drag";
             #input-processor-cells = <0>;
@@ -108,5 +118,5 @@
 
 &trackpad_split {
     device = <&tps43_trackpad>;
-    input-processors = <&tap_drag>;
+    input-processors = <&swipe_vote>, <&tap_drag>;
 };

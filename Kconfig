@@ -14,3 +14,10 @@ config ZMK_INPUT_PROCESSOR_PINCH_WHEEL
     bool "Pinch to Ctrl + wheel input processor"
     default $(dt_compat_enabled,$(DT_COMPAT_ZMK_INPUT_PROCESSOR_PINCH_WHEEL))
     depends on ZMK_POINTING
+
+DT_COMPAT_ZMK_INPUT_PROCESSOR_SWIPE_VOTE := zmk,input-processor-swipe-vote
+
+config ZMK_INPUT_PROCESSOR_SWIPE_VOTE
+    bool "Three-finger swipe direction vote input processor"
+    default $(dt_compat_enabled,$(DT_COMPAT_ZMK_INPUT_PROCESSOR_SWIPE_VOTE))
+    depends on ZMK_POINTING
