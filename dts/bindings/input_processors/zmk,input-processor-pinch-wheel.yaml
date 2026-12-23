@@ -26,3 +26,9 @@ properties:
     type: phandle-array
     required: true
     description: The modifier to hold, e.g. <&kp LCTRL>.
+  start-distance:
+    type: int
+    default: 30
+    description: >
+      Pinch travel needed before the modifier is pressed, so stray zoom readings
+      (e.g. while three fingers land) do not press Ctrl.

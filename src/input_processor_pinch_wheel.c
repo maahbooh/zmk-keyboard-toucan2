@@ -8,6 +8,7 @@
 
 #define DT_DRV_COMPAT zmk_input_processor_pinch_wheel
 
+#include <stdlib.h>
 #include <zephyr/kernel.h>
 #include <zephyr/device.h>
 #include <zephyr/input/input.h>
@@ -24,6 +25,7 @@ struct pinch_wheel_config {
     uint16_t event_code;
     int32_t sensitivity;
     uint32_t release_ms;
+    int32_t start_distance;
     struct zmk_behavior_binding modifier;
 };
 
@@ -39,6 +41,7 @@ static void pinch_wheel_release(struct k_work *work) {
     struct pinch_wheel_data *data = CONTAINER_OF(dwork, struct pinch_wheel_data, release_work);
     const struct pinch_wheel_config *cfg = data->dev->config;
 
+    data->remainder = 0;
     if (!data->held) {
         return;
     }
@@ -47,7 +50,6 @@ static void pinch_wheel_release(struct k_work *work) {
                                              .timestamp = k_uptime_get()};
     zmk_behavior_invoke_binding(&binding, bev, false);
     data->held = false;
-    data->remainder = 0;
 }
 
 static int pinch_wheel_handle_event(const struct device *dev, struct input_event *event,
@@ -63,14 +65,21 @@ static int pinch_wheel_handle_event(const struct device *dev, struct input_event
     k_work_reschedule(&data->release_work, K_MSEC(cfg->release_ms));
 
     if (!data->held) {
-        // Press the modifier first and let this sample only start the
-        // accumulation, so the modifier reaches the host before any wheel.
+        // Only a real pinch presses the modifier: the small zoom readings the
+        // chip makes while three fingers land must not leave a stray Ctrl
+        // that spoils a swipe shortcut. Press it once the pinch has moved
+        // `start-distance`, and let this sample only start the wheel, so the
+        // modifier reaches the host before any wheel.
+        data->remainder += event->value;
+        if (abs(data->remainder) < cfg->start_distance) {
+            return ZMK_INPUT_PROC_STOP;
+        }
         struct zmk_behavior_binding binding = cfg->modifier;
         struct zmk_behavior_binding_event bev = {.position = INT32_MAX,
                                                  .timestamp = k_uptime_get()};
         zmk_behavior_invoke_binding(&binding, bev, true);
         data->held = true;
-        data->remainder += event->value;
+        data->remainder = 0;
         return ZMK_INPUT_PROC_STOP;
     }
 
@@ -111,6 +120,7 @@ static const struct zmk_input_processor_driver_api pinch_wheel_driver_api = {
         .event_code = DT_INST_PROP(n, event_code),                                                 \
         .sensitivity = DT_INST_PROP(n, sensitivity),                                               \
         .release_ms = DT_INST_PROP(n, release_ms),                                                 \
+        .start_distance = DT_INST_PROP(n, start_distance),                                         \
         .modifier = PW_BINDING(n),                                                                 \
     };                                                                                             \
     static struct pinch_wheel_data pinch_wheel_data_##n;                                           \
