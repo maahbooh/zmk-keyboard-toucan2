@@ -128,7 +128,9 @@
             // KDE Plasma (like its touchpad gestures): up = Overview (Meta+W),
             // down = Grid View (Meta+G), left/right = switch virtual desktop
             // (Meta+Ctrl+Left/Right).
-            bindings = <&kp LG(W)>, <&kp LC(LG(RIGHT))>, <&kp LG(G)>, <&kp LC(LG(LEFT))>;
+            // Sent as macros that hold the modifiers for a moment: an instant
+            // Meta+key tap from &kp was ignored by KWin.
+            bindings = <&kde_overview>, <&kde_desktop_right>, <&kde_grid>, <&kde_desktop_left>;
 #endif
         };
     };
@@ -159,3 +161,23 @@
         };
     };
 };
+
+#ifndef TOUCAN_WIN_MODE
+#define KDE_SWIPE_MACRO(name, mods, key)                                         \
+    name: name {                                                                 \
+        compatible = "zmk,behavior-macro";                                       \
+        #binding-cells = <0>;                                                    \
+        wait-ms = <30>;                                                          \
+        tap-ms = <30>;                                                           \
+        bindings = <&macro_press mods>, <&macro_tap &kp key>, <&macro_release mods>; \
+    };
+
+/ {
+    macros {
+        KDE_SWIPE_MACRO(kde_overview, &kp LGUI, W)
+        KDE_SWIPE_MACRO(kde_grid, &kp LGUI, G)
+        KDE_SWIPE_MACRO(kde_desktop_left, &kp LGUI &kp LCTRL, LEFT)
+        KDE_SWIPE_MACRO(kde_desktop_right, &kp LGUI &kp LCTRL, RIGHT)
+    };
+};
+#endif
