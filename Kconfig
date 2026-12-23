@@ -7,3 +7,10 @@ config ZMK_INPUT_PROCESSOR_TAP_DRAG
     help
       Turns a tap followed straight away by a held touch into a left-button
       drag (libinput's tap-and-drag).
+
+DT_COMPAT_ZMK_INPUT_PROCESSOR_PINCH_WHEEL := zmk,input-processor-pinch-wheel
+
+config ZMK_INPUT_PROCESSOR_PINCH_WHEEL
+    bool "Pinch to Ctrl + wheel input processor"
+    default $(dt_compat_enabled,$(DT_COMPAT_ZMK_INPUT_PROCESSOR_PINCH_WHEEL))
+    depends on ZMK_POINTING

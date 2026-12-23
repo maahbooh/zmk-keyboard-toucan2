@@ -1,0 +1,28 @@
+# SPDX-License-Identifier: MIT
+
+description: |
+  Converts pinch (zoom) deltas into modifier + mouse wheel (Ctrl + wheel on
+  Linux), the way a touchpad pinch reaches applications. The modifier is
+  pressed on the first pinch sample and released release-ms after the last.
+
+compatible: "zmk,input-processor-pinch-wheel"
+
+include: ip_zero_param.yaml
+
+properties:
+  event-code:
+    type: int
+    required: true
+    description: Relative event code carrying the pinch delta (INPUT_REL_MISC).
+  sensitivity:
+    type: int
+    default: 10
+    description: Pinch delta units per wheel step. Higher = slower zoom.
+  release-ms:
+    type: int
+    default: 200
+    description: Release the modifier this long after the last pinch sample.
+  bindings:
+    type: phandle-array
+    required: true
+    description: The modifier to hold, e.g. <&kp LCTRL>.

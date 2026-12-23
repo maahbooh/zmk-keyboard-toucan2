@@ -112,6 +112,17 @@
             track-remainders;
         };
 
+        // Linux: pinch = Ctrl + wheel, like a touchpad pinch (Google Maps etc.
+        // zoom the content). Replaces zip_zoom_mapper's key presses.
+        pinch_wheel: pinch_wheel {
+            compatible = "zmk,input-processor-pinch-wheel";
+            #input-processor-cells = <0>;
+            event-code = <INPUT_REL_MISC>;
+            sensitivity = <10>;
+            release-ms = <200>;
+            bindings = <&kp LCTRL>;
+        };
+
         is_touching_processor:is_touching_processor {
             compatible = "zmk,input-processor-behaviors";
             #input-processor-cells = <0>;
@@ -152,7 +163,13 @@
         compatible = "zmk,input-listener";
         status = "disabled";
         device = <&trackpad_split>;
-        input-processors = <&zip_xy_scaler 100 100>, <&zip_scroll_scaler 1 20>, <&zip_zoom_mapper>, <&is_touching_processor>, <&swipe_button_mapper>;
+        input-processors = <&zip_xy_scaler 100 100>, <&zip_scroll_scaler 1 20>,
+#ifdef TOUCAN_WIN_MODE
+            <&zip_zoom_mapper>,
+#else
+            <&pinch_wheel>,
+#endif
+             <&is_touching_processor>, <&swipe_button_mapper>;
         scroller {
             layers = <1 2>;
             input-processors = <
